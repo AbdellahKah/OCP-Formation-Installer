@@ -4,8 +4,12 @@ Windows installer releases for the OCP training platform.
 
 ## Current release
 
-- Version: 2.7.0
-- Installer: OCP_Formation_Setup_v2.7.exe
-- SHA-256: f27efdb6ca4e2076dcfc6656df1be2fe28267ab65cf92ab816434ae803c4f081
+- Version 3.0.0 for Windows x64
+- [OCP_Formation_Setup_v3.0.exe](https://github.com/AbdellahKah/OCP-Formation-Installer/releases/download/v3.0.0/OCP_Formation_Setup_v3.0.exe)
+- [SHA256SUMS.txt](https://github.com/AbdellahKah/OCP-Formation-Installer/releases/download/v3.0.0/SHA256SUMS.txt)
 
-The installer is distributed through GitHub Releases.
+Installer SHA-256
+
+`f7ae3c0073b3096040eaddbc5816d6d98ed5b26635ec130132236c588f9b099a`
+
+[Release notes and previous versions](https://github.com/AbdellahKah/OCP-Formation-Installer/releases)
