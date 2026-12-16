@@ -1,0 +1,69 @@
+name: Publish OCP Formation 3.0.1
+on:
+  push:
+    branches: [release/windows-3.0.1]
+permissions:
+  contents: write
+concurrency: publish-ocp-3.0.1
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Retrieve and verify Windows installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          file='OCP_Formation_Setup_v3.0.1.exe'
+          while read -r part; do
+            gh api "repos/$GH_REPO/git/blobs/$part" --jq '.content' | base64 -d >> "$file"
+          done <<'PARTS'
+          d9877174ee8680dde2acf51f885907073d6ca786
+          623c018ffdbec731b9158ae629bbf8b9f47bc074
+          c3f515a3c22673425909c2903b18295ec903ae28
+          fe7a1572483f80844e02d4ed363d7a249871f073
+          93e37ecbfb47c36f996bdf546f88839affdd72b9
+          17ccb106131928d4912ac385d212dfd3ddd39f28
+          cc6733522a582bb3d3a4171e84c5e58537e7e86d
+          2d84217c8bb4dd7cc87f957ce672e38b6977ef5a
+          ae9d997df86063d4d36d0f6855a336b5ee158636
+          b22ea5de221853dcf09c3998d3e77ffb0da3a7a1
+          79c20e3b30dd4bce4a39d462e84a4610c74d676a
+          3b31fe4bf8a638be6fa71bb02094ac5ad7738735
+          f85d44678a081fa25c143f6fd17804deafe94a85
+          660d344530793326053589d5b17923205c5c2e1e
+          0c8892bf412573e2fd38ae530585e45a6d4bb132
+          PARTS
+          printf '%s  %s\r\n' '9c52e63d4e86620046fc3eae5ea7c5d516f3b4353935f878f86037fbafbd5607' "$file" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+      - name: Publish versioned release
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'NOTES'
+          ## Installation sous Windows 64 bits
+          
+          Fermez la plateforme et lancez **OCP_Formation_Setup_v3.0.1.exe**. Pour appliquer les nouvelles règles, lancez une nouvelle planification après la mise à jour.
+          
+          ## Nouveautés
+          
+          - TECHNIX reste accessible à tous les agents éligibles. Pour les autres sessions, les agents ayant un centre attitré restent affectés à ce centre. Les départements répertoriés sans centre utilisent le lieu du calendrier.
+          - Le tableau de bord compare les affectations actives à l’effectif demandé dans le calendrier.
+          - Dans Visualisation et Analytics, consultez le taux de remplissage par centre et le détail de chaque session, y compris les sessions vides.
+          - La planification limite les calculs répétitifs et explique les places restées libres. Les places sans candidat éligible restent disponibles.
+          
+          **SHA-256**  `9c52e63d4e86620046fc3eae5ea7c5d516f3b4353935f878f86037fbafbd5607`
+          NOTES
+          gh release create v3.0.1 'OCP_Formation_Setup_v3.0.1.exe' SHA256SUMS.txt --target '6d5d68dffdb172609019635ab3337b433be81988' --title 'OCP Formation v3.0.1' --notes-file notes.md --latest
+      - name: Download published files and check SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir verified
+          gh release download v3.0.1 --dir verified
+          cmp SHA256SUMS.txt verified/SHA256SUMS.txt
+          cd verified
+          sha256sum --check SHA256SUMS.txt
